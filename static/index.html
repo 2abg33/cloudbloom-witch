@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>云上花巫 · Cloudbloom Witch</title>
+  <link rel="icon" type="image/webp" href="/static/img/flowers/sunflower.webp">
+  <link rel="stylesheet" href="/static/css/tokens.css">
+  <link rel="stylesheet" href="/static/css/base.css">
+  <link rel="stylesheet" href="/static/css/game.css">
+  <link rel="stylesheet" href="/static/css/overlays.css">
+</head>
+<body>
+<div id="stage">
+
+  <!-- ===== 标题页 ===== -->
+  <section id="screen-title" class="screen" aria-label="标题页">
+    <div class="layer layer-bg"><img src="/static/img/title.webp" alt=""></div>
+
+    <div class="title-block">
+      <h1 class="game-title" aria-label="云上花巫">
+        <svg viewBox="0 0 430 132" role="img" aria-hidden="true">
+          <defs>
+            <linearGradient id="title-stroke" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#9CCB5B"/>
+              <stop offset=".42" stop-color="#B7E37A"/>
+              <stop offset="1" stop-color="#8B6FC9"/>
+            </linearGradient>
+          </defs>
+          <text class="gt gt-back"  x="24" y="98">云上花巫</text>
+          <text class="gt gt-mid"   x="24" y="98">云上花巫</text>
+          <text class="gt gt-front" x="24" y="98">云上花巫</text>
+          <!-- 墨点（手绘飞白感） -->
+          <g fill="#46375A">
+            <circle cx="392" cy="26" r="5" opacity=".82"/>
+            <circle cx="408" cy="42" r="2.6" opacity=".7"/>
+            <circle cx="381" cy="46" r="2" opacity=".55"/>
+            <circle cx="14" cy="108" r="3.6" opacity=".7"/>
+            <circle cx="6" cy="88" r="2" opacity=".5"/>
+          </g>
+          <g fill="#8B6FC9">
+            <circle cx="414" cy="100" r="3.2" opacity=".8"/>
+            <circle cx="400" cy="112" r="1.8" opacity=".6"/>
+          </g>
+          <g fill="#9CCB5B">
+            <circle cx="20" cy="122" r="2.4" opacity=".85"/>
+            <circle cx="352" cy="14" r="2" opacity=".8"/>
+          </g>
+        </svg>
+      </h1>
+      <p class="title-sub">Cloudbloom Witch</p>
+    </div>
+
+    <nav class="title-menu" aria-label="标题菜单">
+      <button id="btn-new" class="btn btn-primary tilt-a" type="button">开始新的一天</button>
+      <button id="btn-continue" class="btn btn-secondary tilt-b" type="button" disabled>继续花事簿</button>
+      <button id="btn-about" class="btn btn-secondary tilt-c" type="button">关于花巫</button>
+    </nav>
+
+    <div class="title-audio" aria-label="声音开关">
+      <button type="button" class="audio-toggle" data-audio-toggle="music" aria-pressed="true" title="音乐开关">♪ 音乐</button>
+      <button type="button" class="audio-toggle" data-audio-toggle="sfx" aria-pressed="true" title="音效开关">✦ 音效</button>
+      <button type="button" class="audio-toggle" data-audio-panel="1" title="音量调节">音量</button>
+    </div>
+  </section>
+
+  <!-- ===== 游戏舞台（图层自下而上：bg / fx-back / beds / spirit / hud / overlay） ===== -->
+  <section id="screen-game" class="screen hidden" aria-label="游戏舞台">
+    <div class="layer layer-bg"><img id="game-bg" src="/static/img/island1.webp" alt=""></div>
+    <canvas id="fx-canvas" class="layer layer-fx" width="1344" height="768" aria-hidden="true"></canvas>
+    <div class="layer layer-beds" id="beds-layer"></div>
+    <div class="layer layer-spirit" id="spirit-layer"></div>
+    <div class="layer layer-witch" id="witch-layer">
+      <img id="field-witch" class="field-witch" src="/static/img/witch.webp" alt="小女巫" role="button" tabindex="0" title="点一点小女巫" draggable="false">
+      <div id="witch-say" class="witch-say paper-cut hidden" role="status"></div>
+    </div>
+    <div class="layer layer-hud" id="hud-layer">
+      <header class="hud-top">
+        <div class="hud-left">
+          <span class="cal-tab">
+            <span id="hud-day" class="t-num">第 1 天</span>
+            <span aria-hidden="true">·</span>
+            <span class="wx-pill" id="hud-wx-pill">
+              <span id="hud-wx-badge" class="wx-badge wx-w0" aria-hidden="true"></span>
+              <span id="hud-wx-name">晨晴</span>
+            </span>
+          </span>
+          <span id="hud-island" class="hud-island-name">晓雾岛</span>
+        </div>
+        <div id="hud-right" class="hud-right"></div>
+      </header>
+
+      <!-- 墨团提示（立绘小卡 + 纸片气泡） -->
+      <div id="cat-box" class="cat-box" aria-live="polite">
+        <div class="cat-bubble paper-cut"><span id="cat-text"></span></div>
+        <div class="cat-stamp"><img id="cat-img" src="/static/img/cat_sit.webp" alt="黑猫墨团"></div>
+      </div>
+
+      <footer class="hud-bottom">
+        <div class="hb-group hb-seeds-group">
+          <span class="hb-label">种子袋</span>
+          <div id="hb-seedbag" class="seed-bag" role="group" aria-label="种子袋"></div>
+        </div>
+        <div class="hb-group">
+          <button id="hb-water" class="hb-water" type="button" title="浇水（W）：点一下进入浇灌模式，再点花圃浇水">
+            <svg class="water-can" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 9h9a1.5 1.5 0 0 1 1.5 1.5v7A1.5 1.5 0 0 1 16 19H7a1.5 1.5 0 0 1-1.5-1.5v-7A1.5 1.5 0 0 1 7 9z"/>
+              <path d="M16 11h1.6a2.6 2.6 0 0 1 0 5.2H16"/>
+              <path d="M5.5 10.5L2 7.5"/><path d="M1.5 6.5l2.5 1"/>
+              <path d="M10 5.5c0 1-1 1.4-1 2.3a1 1 0 0 0 2 0c0-.9-1-1.3-1-2.3z"/>
+            </svg>
+            <span class="hb-label">浇水</span>
+          </button>
+        </div>
+        <div class="hb-group hb-spells-group">
+          <span class="hb-label">施法</span>
+          <div id="hb-spells" class="spell-bar" role="group" aria-label="已解锁法术"></div>
+        </div>
+        <div class="hb-group hb-right-group">
+          <button id="hb-nextday" class="btn btn-primary hb-btn hb-nextday" type="button" title="翻到明天（N / 空格）">翻到明天</button>
+          <button id="hb-home" class="btn btn-secondary hb-btn" type="button">回小屋</button>
+          <button id="hb-almanac" class="btn btn-secondary hb-btn" type="button" title="打开花事簿：图鉴（买种/库存/售出）与手账（手记/花事簿日记）合在一本里">花事簿</button>
+          <button id="hb-map" class="btn btn-secondary hb-btn" type="button">岛屿地图</button>
+        </div>
+      </footer>
+    </div>
+    <div class="layer layer-overlay" id="overlay-layer"></div>
+  </section>
+
+  <!-- ===== 关于花巫（手剪纸片卡弹窗） ===== -->
+  <div id="about-mask" class="modal-mask hidden" role="dialog" aria-modal="true" aria-labelledby="about-title">
+    <div class="modal-card paper-cut tilt-b">
+      <div class="tape"></div>
+      <img class="about-witch" src="/static/img/witch.webp" alt="" draggable="false">
+      <h2 id="about-title">关于花巫</h2>
+      <p>奶奶留下一本空白的魔法书，扉页上只写着一句话：<span class="quote">「会种花的女巫，得先懂得花的心情。」</span></p>
+      <p>七座云上的小岛，住着七位把心情弄丢了的云灵。种下花种、浇水、等它盛开；再把★岛花和岛上采到的小物熬成情绪花露，送给云灵——雾就散了，下一座岛的路也会亮起来。</p>
+      <p>黑猫墨团会在一旁提醒你，点一点它，还能听它和云灵拌嘴；点一点云灵，她会和你说话——醒来以后，还会把她的故事讲给你听。</p>
+      <details class="about-prologue">
+        <summary>翻开扉页 · 序诗《云上花巫》</summary>
+        <div id="about-prologue" class="about-prologue-body"></div>
+      </details>
+      <p class="keys">键盘：1–6 选花圃 · W 浇水 · E 采摘 · N 翻到明天 · Esc 合上这一页</p>
+      <div class="modal-actions">
+        <button id="btn-about-close" class="btn btn-secondary" type="button">合上这一页</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 序诗《云上花巫》（扉页七节；标题页「序诗」按钮 / 首次新档自动翻开） ===== -->
+  <div id="prologue-mask" class="modal-mask prologue-mask hidden" role="dialog" aria-modal="true" aria-labelledby="prologue-title">
+    <div class="pro-book paper-cut">
+      <div class="tape"></div>
+      <header class="pro-head">
+        <h2 id="prologue-title">序诗 · 云上花巫</h2>
+        <span class="pro-sub">扉页上的七节诗</span>
+      </header>
+      <div id="prologue-body" class="about-prologue-body pro-body"></div>
+      <footer class="pro-foot">
+        <span class="pro-hint">“会种花的女巫，得先懂得花的心情。”</span>
+        <button id="btn-prologue-go" class="btn btn-primary hidden" type="button">翻过扉页 · 开始种花</button>
+        <button id="btn-prologue-close" class="btn btn-secondary" type="button">合上扉页</button>
+      </footer>
+    </div>
+  </div>
+
+  <div class="rotate-hint">横屏游玩更舒服</div>
+</div>
+
+<script src="/static/js/islands.js"></script>
+<script src="/static/js/copy.js"></script>
+<script src="/static/js/audio.js"></script>
+<script src="/static/js/fx.js"></script>
+<script src="/static/js/main.js"></script>
+<script src="/static/js/game.js"></script>
+<script src="/static/js/overlays.js"></script>
+</body>
+</html>

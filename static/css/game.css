@@ -1,0 +1,808 @@
+/* 《云上花巫》岛屿主界面（D2-1）：花圃槽位 / 云灵立绘卡 / 底栏手账 / 信息卡 / 墨团提示 / 小动效 */
+
+/* ---------- 花圃槽位 .bed（132×96，土块椭圆中心 = 槽位坐标） ---------- */
+.bed {
+  position: absolute;
+  width: 132px;
+  height: 96px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  font: inherit;
+  color: inherit;
+}
+.bed:focus-visible { outline: none; }
+.bed:focus-visible .bed-soil { box-shadow: var(--ring-focus); }
+
+.bed-soil {
+  position: absolute;
+  left: 7px;
+  right: 7px;
+  bottom: 4px;
+  height: 46px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 45% 36%, #9A7A60 0%, #8A6A52 46%, #6B4F3E 100%);
+  box-shadow: 0 3px 0 rgba(70,55,90,.28), inset 0 2px 5px rgba(255,255,255,.16), inset 0 -4px 6px rgba(43,30,20,.25);
+  transition: background var(--t-med) var(--ease-paper), box-shadow var(--t-fast);
+}
+.bed.empty .bed-soil {
+  background: rgba(252,246,234,.10);
+  border: 2px dashed rgba(138,106,82,.85);
+  box-shadow: 0 2px 0 rgba(70,55,90,.16);
+}
+.bed.empty:hover .bed-soil { background: rgba(252,246,234,.42); border-color: var(--ink-soft); }
+
+.bed-plus {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--paper-light);
+  font-family: var(--font-num);
+  font-size: 24px;
+  line-height: 1;
+  text-shadow: 0 1px 0 rgba(70,55,90,.5);
+  transition: transform var(--t-fast) var(--ease-pop);
+  pointer-events: none;
+}
+.bed.empty:hover .bed-plus { transform: translateX(-50%) scale(1.18); }
+.bed.empty .bed-soil { box-shadow: 0 2px 0 rgba(70,55,90,.16), inset 0 0 0 60px rgba(70,55,90,.10); }
+
+/* 选中 / 浇水目标 */
+.bed.selected .bed-soil { box-shadow: 0 0 0 3px var(--paper-light), 0 0 0 5px var(--magic); }
+.bed.water-target .bed-soil { box-shadow: 0 0 0 3px var(--paper-light), 0 0 0 5px var(--water); }
+
+/* 已浇水（今天）：土色略深 + 水光 */
+.bed.watered .bed-soil {
+  background: radial-gradient(ellipse at 42% 34%, #8E6F58 0%, #775A45 50%, #5C4334 100%);
+  box-shadow: 0 3px 0 rgba(70,55,90,.28), inset 0 3px 6px rgba(160,214,244,.35), inset 0 -4px 6px rgba(43,30,20,.28);
+}
+
+/* 缺水：土块浅灰褐 + 裂纹 + 头顶小水滴（虚线） */
+.bed.thirsty .bed-soil {
+  background: radial-gradient(ellipse at 45% 36%, #B9AC9D 0%, #A69A8D 50%, #877D73 100%);
+}
+.bed.thirsty .bed-soil::after {
+  content: "";
+  position: absolute;
+  inset: 10px 16px 8px;
+  background:
+    linear-gradient(112deg, transparent 44%, rgba(70,55,90,.42) 45% 49%, transparent 50%) 10% 20% / 46% 70% no-repeat,
+    linear-gradient(-64deg, transparent 44%, rgba(70,55,90,.36) 45% 49%, transparent 50%) 92% 60% / 40% 74% no-repeat;
+  pointer-events: none;
+}
+.thirst-drop {
+  position: absolute;
+  right: 8px;
+  top: 14px;
+  width: 22px;
+  height: 26px;
+  color: var(--water);
+  filter: drop-shadow(0 1px 0 var(--paper-light)) drop-shadow(0 0 4px rgba(252,246,234,.9));
+  animation: drop-bob 1.5s ease-in-out infinite;
+  pointer-events: none;
+}
+.thirst-drop svg { width: 100%; height: 100%; display: block; }
+
+/* 植株：种子 / 发芽 / 花苞（内联 SVG） */
+.plant {
+  position: absolute;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  display: block;
+  filter: drop-shadow(0 2px 2px rgba(70,55,90,.25));
+}
+.plant-seed { width: 36px; height: 20px; }
+.plant-sprout { width: 50px; height: 46px; animation: sprout-in var(--t-med) var(--ease-pop); }
+.plant-bud { width: 56px; height: 70px; animation: sprout-in var(--t-med) var(--ease-pop); }
+.plant svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* 盛开：水彩花图（纸底柔边融入场景；深色岛用淡光纸边） */
+.plant-bloom {
+  position: absolute;
+  left: 50%;
+  bottom: -16px;
+  width: 158px;
+  height: 158px;
+  transform: translateX(-50%);
+  transform-origin: 50% 82%;
+  pointer-events: none;
+  animation: bloom-sway 3.6s ease-in-out 0.64s infinite alternate;
+}
+.plant-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(circle at 50% 52%, #000 0 44%, rgba(0,0,0,.55) 59%, transparent 73%);
+  mask-image: radial-gradient(circle at 50% 52%, #000 0 44%, rgba(0,0,0,.55) 59%, transparent 73%);
+  animation: bloom-pop var(--t-slow) var(--ease-pop);
+}
+.bed.bloom-light .plant-img { mix-blend-mode: multiply; }
+.bed.bloom-dark .plant-bloom {
+  filter: drop-shadow(0 0 10px rgba(252,246,234,.55)) drop-shadow(0 4px 6px rgba(15,20,60,.45));
+}
+
+/* 可采摘：右上角一闪一闪的小草绿星 */
+.pick-star {
+  position: absolute;
+  right: 12px;
+  top: 6px;
+  width: 22px;
+  height: 22px;
+  color: var(--flame);
+  filter: drop-shadow(0 0 2px var(--witch-green-deep)) drop-shadow(0 1px 0 var(--paper-light));
+  animation: star-blink 1.3s ease-in-out infinite;
+  pointer-events: none;
+}
+.pick-star svg { width: 100%; height: 100%; display: block; }
+
+/* 昙花盛开：月晕光环 */
+.bed.epi::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 150px;
+  height: 150px;
+  margin: -104px 0 0 -75px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(200,206,238,.68) 0%, rgba(200,206,238,.32) 45%, transparent 70%);
+  pointer-events: none;
+  animation: halo-breathe 3.2s ease-in-out infinite alternate;
+}
+
+/* 浇水/开花粒子 */
+.drop-fx {
+  position: absolute;
+  width: 9px;
+  height: 13px;
+  border-radius: 0 50% 50% 50%;
+  background: var(--water);
+  box-shadow: 0 0 0 1px rgba(252,246,234,.65);
+  transform: rotate(-45deg);
+  pointer-events: none;
+  z-index: 12;
+  animation: drop-fall 420ms var(--ease-paper) forwards;
+}
+.ripple-fx {
+  position: absolute;
+  width: 60px;
+  height: 22px;
+  margin-left: -30px;
+  margin-top: -11px;
+  border-radius: 50%;
+  border: 2px solid rgba(252,246,234,.85);
+  pointer-events: none;
+  z-index: 11;
+  animation: ripple-out 520ms var(--ease-paper) forwards;
+}
+
+@keyframes drop-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes sprout-in { from { transform: translateX(-50%) scale(.4); opacity: 0; } to { transform: translateX(-50%) scale(1); opacity: 1; } }
+@keyframes bloom-pop {
+  0% { transform: scale(.45); opacity: 0; }
+  60% { transform: scale(1.06); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes bloom-sway { from { transform: translateX(-50%) rotate(-1.8deg); } to { transform: translateX(-50%) rotate(1.8deg); } }
+@keyframes star-blink { 0%,100% { opacity: .25; transform: scale(.82) rotate(0deg); } 50% { opacity: 1; transform: scale(1.12) rotate(18deg); } }
+@keyframes halo-breathe { from { opacity: .55; transform: scale(.92); } to { opacity: 1; transform: scale(1.06); } }
+@keyframes drop-fall {
+  0% { opacity: 0; transform: translate(0, -46px) rotate(-45deg) scale(.8); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx, 0px), 4px) rotate(-45deg) scale(1); }
+}
+@keyframes ripple-out { from { opacity: .9; transform: scale(.5); } to { opacity: 0; transform: scale(1.5); } }
+
+/* ---------- 云灵立绘卡（右侧） ---------- */
+.spirit-card {
+  position: absolute;
+  top: 82px;
+  right: 22px;
+  width: 216px;
+  padding: 10px 10px 8px;
+  --tape-color: var(--isl-1);
+  z-index: 6;
+}
+.spirit-frame {
+  position: relative;
+  width: 194px;
+  height: 262px;
+  border-radius: 10px 15px 10px 17px / 15px 10px 17px 10px;
+  overflow: hidden;
+  background: var(--paper-light);
+  border: 1.5px solid rgba(70,55,90,.4);
+  box-shadow: inset 0 0 0 3px rgba(252,246,234,.6);
+}
+.spirit-frame img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: 50% 20%;
+  filter: grayscale(.9) brightness(.92);
+  transition: filter var(--t-scene) var(--ease-paper);
+}
+.spirit-fog {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(60% 40% at 30% 30%, rgba(252,246,234,.55), transparent 70%),
+    linear-gradient(180deg, rgba(233,226,245,.86) 0%, rgba(214,214,226,.72) 55%, rgba(186,186,202,.66) 100%);
+  opacity: 1;
+  transition: opacity var(--t-scene) var(--ease-paper);
+  pointer-events: none;
+}
+.spirit-q {
+  position: absolute;
+  left: 50%;
+  top: -26px;
+  transform: translate(-50%, 0) rotate(-7deg);
+  font-family: var(--font-title);
+  font-size: 48px;
+  line-height: 1;
+  color: var(--ink);
+  text-shadow: 0 0 8px var(--paper-light), 0 2px 0 var(--paper-light), 2px 0 0 var(--paper-light), -2px 0 0 var(--paper-light), 0 -2px 0 var(--paper-light);
+  opacity: 1;
+  transition: opacity var(--t-med) var(--ease-paper), transform var(--t-med) var(--ease-paper);
+  pointer-events: none;
+  z-index: 4;
+}
+.spirit-card.awake .spirit-frame img { filter: none; }
+.spirit-card.awake .spirit-fog { opacity: 0; }
+.spirit-card.awake .spirit-q { opacity: 0; transform: translate(-50%, -18px) rotate(10deg) scale(.5); }
+
+.spirit-plate {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 7px 4px 0;
+}
+.spirit-name {
+  font-family: var(--font-hand);
+  font-weight: 700;
+  font-size: var(--fs-md);
+  color: var(--isl-1-deep);
+}
+.spirit-status {
+  font-family: var(--font-hand);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--paper-deep);
+  color: var(--ink-soft);
+  border: 1px solid rgba(70,55,90,.18);
+  white-space: nowrap;
+}
+.spirit-card.awake .spirit-status { background: var(--witch-green); color: var(--ink); border-color: var(--witch-green-deep); }
+.spirit-card.awake.gifted .spirit-status { background: var(--magic-soft); border-color: var(--magic); }
+.spirit-emotion {
+  display: block;
+  padding: 0 4px;
+  font-family: var(--font-hand);
+  font-size: var(--fs-xs);
+  color: var(--ink-soft);
+}
+
+/* ---------- 底栏手账：种子袋 / 浇水 / 施法 ---------- */
+.hud-bottom { gap: 12px; padding: 8px 20px 0; }
+.hb-seeds-group { flex: 0 1 auto; min-width: 0; }
+.seed-bag {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 300px;
+  overflow-x: auto;
+  overflow-y: visible;
+  padding: 8px 4px 4px;
+  /* 种子多时：细滚动条可见 + 可按住拖动（见 game.js），不再藏着掖着 */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(70,55,90,.32) transparent;
+  cursor: grab;
+  overscroll-behavior-x: contain;
+}
+.seed-bag.dragging { cursor: grabbing; }
+.seed-bag.dragging .seed-chip { pointer-events: none; }
+.seed-bag::-webkit-scrollbar { height: 5px; }
+.seed-bag::-webkit-scrollbar-track { background: transparent; }
+.seed-bag::-webkit-scrollbar-thumb { background: rgba(70,55,90,.3); border-radius: 4px; }
+.seed-bag::-webkit-scrollbar-thumb:hover { background: rgba(70,55,90,.5); }
+.seed-empty { font-family: var(--font-cat); font-size: var(--fs-sm); color: var(--ink-faint); padding: 0 4px; white-space: nowrap; }
+
+.seed-chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 40px;
+  padding: 7px 11px 7px 8px;
+  border-radius: var(--cut-a);
+  background: var(--paper-light);
+  border: 1.5px solid rgba(70,55,90,.5);
+  box-shadow: 0 2px 0 rgba(70,55,90,.28);
+  font-family: var(--font-hand);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--ink);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform var(--t-fast) var(--ease-paper), box-shadow var(--t-fast), background-color var(--t-fast);
+}
+.seed-chip:nth-child(odd) { transform: rotate(-1.4deg); }
+.seed-chip:nth-child(even) { transform: rotate(1.2deg); }
+.seed-chip:hover { box-shadow: 0 0 0 2px var(--magic-soft), 0 2px 0 rgba(70,55,90,.28); }
+.seed-chip:focus-visible { outline: none; box-shadow: var(--ring-focus); }
+.seed-chip.selected {
+  background: var(--witch-green);
+  transform: translateY(-5px) rotate(-1.5deg);
+  box-shadow: 0 3px 0 var(--witch-green-deep), var(--shadow-note);
+  border-color: var(--witch-green-deep);
+}
+.seed-leaf { width: 14px; height: 14px; color: var(--witch-green-deep); flex: none; }
+.seed-chip.selected .seed-leaf { color: var(--ink); }
+.seed-count { font-family: var(--font-num); font-size: var(--fs-xs); color: var(--ink-soft); }
+.seed-chip.selected .seed-count { color: var(--ink); }
+/* 浇水按钮（2026-12-20 收紧又可爱：浅水色手剪小纸片 + 小水壶，微微歪着头） */
+.hb-water {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px 5px 10px;
+  min-height: 36px;
+  border-radius: 14px 20px 15px 22px / 20px 15px 22px 14px;
+  background: linear-gradient(180deg, #ECF8FE 0%, #CDECF9 100%);
+  border: 1.8px solid var(--water);
+  box-shadow: 0 2px 0 rgba(64,128,170,.38), var(--shadow-note);
+  font-family: var(--font-hand);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+  transform: rotate(-1.2deg);
+  transition: box-shadow var(--t-fast) var(--ease-paper), background var(--t-fast), translate var(--t-tap) var(--ease-paper), transform var(--t-fast) var(--ease-pop);
+}
+.hb-water:hover { transform: rotate(0deg) translateY(-1px); box-shadow: 0 0 0 2px var(--water), 0 2px 0 rgba(64,128,170,.38), var(--shadow-note); }
+.hb-water:focus-visible { outline: none; box-shadow: var(--ring-focus); }
+.hb-water:active { translate: 0 2px; }
+.hb-water.active {
+  background: linear-gradient(180deg, #D6F1FD 0%, #9AD6F4 100%);
+  border-style: dashed;
+  border-color: #3F93C4;
+  box-shadow: 0 0 0 3px var(--paper-light), 0 0 0 5px var(--water), 0 0 12px rgba(111,183,232,.55), var(--shadow-note);
+  animation: hb-water-wiggle .9s ease-in-out infinite;
+}
+@keyframes hb-water-wiggle {
+  0%, 100% { transform: rotate(-2.5deg) scale(1.04); }
+  50% { transform: rotate(2deg) scale(1.08); }
+}
+.hb-water .hb-label { color: var(--ink); }
+.water-can { width: 19px; height: 19px; color: var(--water); flex: none; filter: drop-shadow(0 1px 0 rgba(70,55,90,.25)); }
+.hb-water.active .water-can { color: #2F7FAE; }
+
+/* 顶栏水壶水滴：浇灌模式激活时变成手剪水蓝小纸片，左右摇摆（原来按钮内水滴的提醒职责挪到这里） */
+.hud-water { padding: 3px 8px; border-radius: var(--cut-pill); transition: background-color var(--t-fast), box-shadow var(--t-fast); }
+.hud-water.water-active {
+  background: linear-gradient(135deg, #F2FBFF 0%, #CDECF9 70%);
+  border-radius: 14px 18px 13px 20px / 18px 13px 20px 14px;
+  box-shadow: 0 0 0 2px var(--water), 0 2px 0 rgba(64,128,170,.35), 0 0 8px rgba(111,183,232,.55);
+  animation: water-pulse 1s ease-in-out infinite;
+}
+.hud-water.water-active .pip.drop { border-color: #2F7FAE; }
+.hud-water.water-active .pip.drop.on { background: var(--water); }
+@keyframes water-pulse {
+  0%, 100% { transform: rotate(-2.5deg) scale(1.04); }
+  50% { transform: rotate(2.5deg) scale(1.12); }
+}
+
+/* 顶栏小彩点 / 小图示的悬浮说明：顶栏 .hud-top 有 clip-path（撕纸边），伪元素会被裁掉，
+ * 所以用一个挂在 #stage 上的浮动纸片提示（JS 定位，见 game.js initHudTips） */
+.hud-tip { cursor: help; }
+.hud-tip-pop {
+  position: absolute; z-index: 97;
+  padding: 5px 11px;
+  border-radius: 12px 15px 11px 16px / 15px 11px 16px 12px;
+  background: var(--paper-light);
+  border: 1.5px solid var(--ink);
+  box-shadow: 0 2px 0 rgba(70,55,90,.28), var(--shadow-note);
+  font-family: var(--font-hand); font-size: var(--fs-sm); font-weight: 700; color: var(--ink);
+  white-space: nowrap;
+  pointer-events: none;
+  transform: rotate(-1deg);
+  animation: hud-tip-in 160ms var(--ease-pop);
+}
+.hud-tip-pop.hidden { display: none; }
+@keyframes hud-tip-in { from { opacity: 0; translate: 0 -4px; } to { opacity: 1; translate: 0 0; } }
+.hb-water .pip.drop { border-color: var(--water); }
+.hb-water .pip.drop.on { background: var(--water); }
+.hb-water.active .pip.drop { border-color: var(--ink); }
+.hb-water.active .pip.drop.on { background: var(--ink); }
+
+/* 施法：紫底圆图标（悬停/聚焦出法术名） */
+.spell-bar { display: flex; align-items: center; gap: 8px; padding: 4px 2px; }
+.spell-chip {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid var(--ink);
+  background: var(--magic);
+  color: var(--paper-light);
+  box-shadow: 0 2px 0 rgba(70,55,90,.4);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform var(--t-fast) var(--ease-paper), box-shadow var(--t-fast), filter var(--t-fast);
+}
+.spell-chip svg { width: 20px; height: 20px; display: block; }
+.spell-chip:hover { transform: translateY(-2px); box-shadow: 0 0 0 2px var(--magic-soft), 0 3px 0 rgba(70,55,90,.4); }
+.spell-chip:focus-visible { outline: none; box-shadow: var(--ring-focus); }
+.spell-chip:active { translate: 0 2px; }
+.spell-chip:disabled {
+  background: var(--locked);
+  border-color: var(--ink-faint);
+  color: var(--paper-light);
+  box-shadow: none;
+  cursor: default;
+  transform: none;
+  opacity: .75;
+}
+.spell-chip::after {
+  content: attr(data-name);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 9px);
+  transform: translateX(-50%);
+  padding: 3px 9px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--paper-light);
+  font-family: var(--font-hand);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--t-fast);
+  z-index: 20;
+}
+.spell-chip:hover::after, .spell-chip:focus-visible::after { opacity: 1; }
+.spell-chip:disabled::after { opacity: 0; }
+
+.hb-right-group { gap: 8px; }
+.hb-right-group .hb-btn { font-size: var(--fs-sm); padding: 7px 13px; }
+.hb-right-group .hb-nextday { padding: 7px 15px; font-weight: 700; }
+.spell-empty { font-family: var(--font-cat); font-size: var(--fs-xs); color: var(--ink-faint); }
+
+/* 天气挂件翻转（施法） */
+.wx-flip { animation: wx-flip var(--t-slow) var(--ease-paper); }
+@keyframes wx-flip {
+  0% { transform: perspective(320px) rotateY(0deg); }
+  45% { transform: perspective(320px) rotateY(88deg) scale(.86); }
+  100% { transform: perspective(320px) rotateY(0deg); }
+}
+
+/* ---------- 花圃信息卡 .bed-pop ---------- */
+.bed-pop {
+  position: absolute;
+  width: 204px;
+  padding: 13px 16px 12px;
+  z-index: 40;
+  font-family: var(--font-hand);
+  font-size: var(--fs-sm);
+  color: var(--ink);
+  --tape-color: var(--magic-soft);
+}
+.bed-pop h4 {
+  margin: 0 0 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--fs-md);
+  font-weight: 700;
+  line-height: 1.3;
+}
+.bp-stage {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: var(--magic-soft);
+  color: var(--ink);
+  white-space: nowrap;
+}
+.bp-tag { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 6px; }
+.bp-tag span { font-size: 12px; font-weight: 700; padding: 0 6px; border-radius: 6px; background: var(--paper-deep); color: var(--ink-soft); }
+.bp-row { display: flex; justify-content: space-between; gap: 8px; line-height: 1.7; white-space: nowrap; }
+.bp-row b { font-family: var(--font-num); font-weight: 600; }
+.bp-row.warn b, .bp-row.warn span { color: var(--warn); font-weight: 700; }
+.bp-actions { display: flex; gap: 8px; margin-top: 10px; }
+.bp-actions .btn { flex: 1; font-size: var(--fs-sm); padding: 5px 10px; min-height: 40px; font-weight: 700; }
+
+/* ---------- 墨团提示 ---------- */
+.cat-box {
+  position: absolute;
+  left: 12px;
+  bottom: 88px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  z-index: 25;
+  pointer-events: none;
+  max-width: 250px;
+}
+.cat-bubble {
+  position: relative;
+  max-width: 236px;
+  padding: 10px 14px;
+  border-radius: var(--cut-b);
+  font-family: var(--font-cat);
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+  color: var(--ink);
+  --tape-color: transparent;
+}
+.cat-bubble.pop { animation: cat-pop var(--t-med) var(--ease-pop); }
+@keyframes cat-pop { from { transform: translateY(6px) scale(.94); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
+.cat-stamp {
+  width: 60px;
+  height: 60px;
+  flex: none;
+  margin-left: 6px;
+  border-radius: 18px 22px 16px 21px;
+  overflow: hidden;
+  border: 1.5px solid rgba(70,55,90,.45);
+  box-shadow: var(--shadow-note);
+  background: var(--paper-light);
+  transform: rotate(-3deg);
+}
+.cat-stamp img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: 50% 42%; }
+
+/* ============================ 诗意文案补丁（2026-12-20：S1/S3/S4/S7） ============================ */
+.hud-chapter { font-size: var(--fs-sm); font-weight: 600; color: var(--ink-soft); margin-right: 10px; letter-spacing: 1px; }
+.spirit-card { cursor: pointer; }
+.spirit-card:focus-visible { outline: none; box-shadow: var(--ring-focus); }
+
+/* 纸片对话（云灵台词 / 奶奶手记 / 终章） */
+.cbw-dlg-mask {
+  position: absolute; inset: 0; z-index: 85;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(70,55,90,.42);
+  animation: fade-in var(--t-med) var(--ease-paper);
+}
+.cbw-dlg-card {
+  position: relative; width: 620px; max-width: 88%; max-height: 84%;
+  overflow-y: auto; scrollbar-width: thin;
+  padding: 34px 40px 24px;
+  --tape-color: var(--magic-soft);
+  animation: dlg-in 320ms var(--ease-paper);
+}
+@keyframes dlg-in { from { opacity: 0; transform: translateY(14px) rotate(-.8deg) scale(.97); } to { opacity: 1; transform: none; } }
+.cbw-dlg-head { display: flex; align-items: center; gap: 18px; margin-bottom: 10px; }
+.cbw-dlg-portrait {
+  flex: none; width: 108px; height: 132px; overflow: hidden;
+  border-radius: var(--cut-a);
+  border: 2px solid var(--dlg-color, var(--magic));
+  background: var(--paper-light);
+  box-shadow: var(--shadow-note);
+}
+.cbw-dlg-portrait img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; display: block; }
+.cbw-dlg-title { margin: 0; font-family: var(--font-title); font-size: 40px; line-height: 1.15; color: var(--ink); letter-spacing: 4px; }
+.cbw-dlg-sub { font-family: var(--font-hand); font-size: var(--fs-sm); color: var(--ink-soft); margin-top: 4px; }
+.cbw-dlg-body p { margin: 0 0 10px; font-family: var(--font-hand); font-size: var(--fs-lg); line-height: 1.85; color: var(--ink); }
+.cbw-dlg-card.dlg-note .cbw-dlg-title { font-size: 30px; letter-spacing: 2px; color: var(--ink); }
+.cbw-dlg-card.dlg-note .cbw-dlg-body p { font-size: var(--fs-md); line-height: 1.95; text-indent: 2em; }
+.cbw-dlg-actions { display: flex; justify-content: flex-end; margin-top: 8px; }
+.dlg-unlock {
+  margin-top: 8px; padding: 10px 14px; border-radius: 14px; text-align: center;
+  background: rgba(217,205,242,.45);
+  border: 1.5px dashed var(--dlg-color, var(--magic));
+}
+.dlg-unlock-title { font-family: var(--font-hand); font-weight: 700; font-size: var(--fs-md); color: var(--ink); }
+.dlg-incant { font-family: var(--font-hand); font-size: var(--fs-lg); color: var(--dlg-color, var(--magic)); margin-top: 4px; }
+.dlg-next { margin-top: 10px; font-family: var(--font-cat); font-size: var(--fs-sm); color: var(--ink-soft); text-align: center; }
+
+/* S4 手账新行小提示 */
+.diary-toast {
+  position: absolute; left: 50%; bottom: 98px; transform: translateX(-50%);
+  z-index: 88; max-width: 72%;
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 20px 10px 14px;
+  font-family: var(--font-hand); font-size: var(--fs-md); color: var(--ink);
+  --tape-color: var(--witch-green);
+  animation: diary-in 420ms var(--ease-paper);
+}
+@keyframes diary-in { from { opacity: 0; transform: translate(-50%, 12px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.diary-toast .dt-label {
+  flex: none; padding: 3px 10px; border-radius: var(--cut-pill);
+  background: var(--witch-green); color: var(--ink);
+  font-family: var(--font-cat); font-size: var(--fs-xs);
+}
+
+/* 学会甘霖咒后的水壶（2026-12-20 续调）：水壶 UI 与甘霖咒融合成一个按钮——水滴蓝↔甘霖紫渐变、虚线边、✦ */
+.hb-water.rain-all {
+  background: linear-gradient(135deg, #E6F5FE 0%, #E2D6FA 55%, #FBE3F2 100%);
+  border: 1.8px dashed var(--magic);
+  box-shadow: 0 2px 0 rgba(92,63,160,.35), var(--shadow-note);
+  transform: rotate(1.2deg);
+}
+.hb-water.rain-all:hover {
+  transform: rotate(0deg) translateY(-1px);
+  box-shadow: 0 0 0 2px var(--magic-soft), 0 2px 0 rgba(92,63,160,.35), var(--shadow-note);
+}
+.hb-water.rain-all .water-can { color: #6C55C0; }
+.hb-water.rain-all::after {
+  content: "✦";
+  font-size: 13px;
+  color: var(--magic);
+  margin-left: 1px;
+  display: inline-block;
+  transform: translateY(-1px);
+}
+
+/* 新档第一天指尖引导（纸片对话变体） */
+.cbw-dlg-card.dlg-guide .cbw-dlg-title { font-size: 34px; letter-spacing: 3px; }
+.cbw-dlg-card.dlg-guide .cbw-dlg-body p { font-size: var(--fs-md); line-height: 1.85; margin-bottom: 6px; }
+
+/* ============================ 墨团 × 云灵（交互性，2026-12-20） ============================ */
+.cat-box { cursor: pointer; pointer-events: auto; } /* 墨团可被真实鼠标点到（小剧场） */
+.cat-box:focus-visible { outline: none; }
+.cat-box:focus-visible .cat-bubble { box-shadow: var(--ring-focus); }
+.cat-box:hover .cat-stamp { transform: rotate(-3deg) scale(1.04); }
+.cat-box .cat-stamp { transition: transform var(--t-fast) var(--ease-pop); }
+.cat-stamp.hop { animation: cat-hop .55s var(--ease-pop); }
+@keyframes cat-hop {
+  0% { transform: translateY(0) rotate(0deg); }
+  35% { transform: translateY(-14px) rotate(-7deg) scale(1.06); }
+  68% { transform: translateY(0) rotate(4deg); }
+  100% { transform: translateY(0) rotate(0deg); }
+}
+/* 云灵对话底部：墨团在旁边的小插话 */
+.dlg-cat-quip {
+  display: flex; align-items: center; gap: 8px;
+  margin-top: 8px; padding: 6px 10px 6px 7px;
+  border-radius: 12px 14px 11px 15px / 14px 11px 15px 12px;
+  background: rgba(234,219,192,.6);
+  border: 1.5px dashed rgba(70,55,90,.35);
+  font-family: var(--font-cat); font-size: var(--fs-sm); line-height: 1.55; color: var(--ink);
+  text-align: left;
+}
+.dlg-cat-quip img { width: 32px; height: 32px; border-radius: 8px; object-fit: cover; flex: none; border: 1.5px solid var(--ink); background: var(--paper-light); }
+/* 墨团 × 云灵 小剧场：说话人小标签 */
+.dlg-who { display: inline-block; padding: 1px 9px; margin-right: 6px; border-radius: var(--cut-pill); font-family: var(--font-cat); font-size: var(--fs-sm); font-weight: 700; color: var(--ink); vertical-align: 2px; }
+.dlg-who-cat { background: var(--paper-deep); }
+.dlg-who-spirit { background: var(--magic-soft); }
+.cbw-dlg-card.dlg-cat-spirit .cbw-dlg-body p { font-size: var(--fs-md); line-height: 1.95; }
+
+/* 云灵的故事卡（唤醒后点云灵卡）：小故事正文 + 诗笺小框 + 她现在的这句话 */
+.cbw-dlg-card.dlg-story .cbw-dlg-title { font-size: 34px; letter-spacing: 2px; }
+.cbw-dlg-card.dlg-story .cbw-dlg-body p { font-size: var(--fs-md); line-height: 1.95; text-indent: 2em; }
+.dlg-poem {
+  margin: 6px 0 10px; padding: 10px 16px;
+  border-radius: 14px 17px 13px 18px / 16px 13px 18px 14px;
+  background: rgba(252,246,234,.9);
+  border: 1.5px dashed rgba(70,55,90,.32);
+  text-align: center;
+}
+.dlg-poem span { display: block; font-family: var(--font-hand); font-size: var(--fs-md); line-height: 1.85; color: var(--ink); text-indent: 0; }
+
+/* 云灵卡可点性：悬停轻轻上浮（不挂可见票签，可点提示只放在 title / aria-label） */
+.spirit-card { transition: transform var(--t-fast) var(--ease-pop), box-shadow var(--t-fast); }
+.spirit-card:hover { transform: translateY(-3px) rotate(-.6deg); }
+
+/* ============================ 岛屿主界面的小女巫（2026-12-20：操作者可见 + 动作反馈 + 点她说话） ============================ */
+.layer-witch { pointer-events: none; }
+.layer-witch #field-witch { pointer-events: auto; }
+.field-witch {
+  position: absolute; right: 34px; bottom: 84px;
+  height: 190px; width: auto;
+  cursor: pointer; user-select: none;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(1.5px 0 0 #FCF6EA) drop-shadow(-1.5px 0 0 #FCF6EA) drop-shadow(0 1.5px 0 #FCF6EA) drop-shadow(0 -1.5px 0 #FCF6EA) drop-shadow(0 8px 8px rgba(70,55,90,.32));
+  /* 平时安静站着（不晃，好点、也符合"不点击无事发生"的克制）；只在浇水/施法/采摘/说话时有动作 */
+}
+.field-witch:hover { transform: translateY(-4px) rotate(-2deg) scale(1.04); }
+.field-witch:focus-visible { outline: none; filter: drop-shadow(0 0 3px var(--magic)) drop-shadow(0 0 9px var(--magic-soft)); }
+.field-witch.act-hop { animation: fw-hop .68s var(--ease-pop); }
+.field-witch.act-water { animation: fw-water .6s var(--ease-paper); }
+.field-witch.act-cast { animation: fw-cast .76s var(--ease-pop); }
+.field-witch.act-talk { animation: fw-talk .6s var(--ease-pop); }
+@keyframes fw-idle { 0%, 100% { transform: rotate(1.5deg) translateY(0); } 50% { transform: rotate(-0.5deg) translateY(-3px); } }
+@keyframes fw-hop {
+  0% { transform: translateY(0) rotate(1.5deg); }
+  35% { transform: translateY(-22px) rotate(-5deg) scale(1.04); }
+  68% { transform: translateY(0) rotate(3deg); }
+  100% { transform: translateY(0) rotate(1.5deg); }
+}
+@keyframes fw-water {
+  0%, 100% { transform: rotate(1.5deg); }
+  25% { transform: rotate(-8deg) translateX(-4px); }
+  60% { transform: rotate(3deg) translateX(2px); }
+}
+@keyframes fw-cast {
+  0% { transform: rotate(1.5deg) scale(1); }
+  40% { transform: rotate(-8deg) scale(1.1); filter: brightness(1.18) drop-shadow(0 0 16px var(--flame)); }
+  75% { transform: rotate(6deg) scale(1.05); filter: brightness(1.1) drop-shadow(0 0 12px var(--magic-soft)); }
+  100% { transform: rotate(1.5deg) scale(1); }
+}
+@keyframes fw-talk {
+  0%, 100% { transform: rotate(1.5deg) scale(1); }
+  30% { transform: rotate(-4deg) scale(1.06) translateY(-6px); }
+  60% { transform: rotate(3deg) scale(1.03); }
+}
+/* 点小女巫时她头顶的小气泡 */
+.witch-say {
+  position: absolute; right: 132px; bottom: 240px; z-index: 4;
+  max-width: 240px; padding: 6px 12px;
+  background: var(--paper-light);
+  border-radius: 14px 16px 12px 18px / 16px 12px 18px 14px;
+  font-family: var(--font-hand); font-size: var(--fs-sm); font-weight: 700; color: var(--ink);
+  box-shadow: var(--shadow-note);
+  transform: rotate(-1.5deg);
+  animation: dlg-in 240ms var(--ease-paper);
+  pointer-events: none;
+}
+.witch-say.hidden { display: none; }
+.witch-note-toast { border: 1.5px dashed var(--magic); }
+.witch-note-toast .dt-label { background: var(--magic-soft); }
+
+/* ============================ 采集物小圆点售出（2026-12-20 续改） ============================ */
+button.coll-btn {
+  background: none; border: 0; padding: 2px 4px; margin: -2px 0;
+  border-radius: 8px; font: inherit; font-size: var(--fs-sm); color: inherit;
+  cursor: pointer; gap: 4px; align-items: center;
+  transition: background-color var(--t-fast), transform var(--t-fast);
+}
+button.coll-btn:hover { background: rgba(252,246,234,.75); transform: translateY(-1px); }
+button.coll-btn:focus-visible { outline: none; box-shadow: var(--ring-focus); }
+.coll-pop {
+  position: absolute; z-index: 55; width: 252px; padding: 12px 14px 10px;
+  --tape-color: var(--coin);
+  animation: coll-pop-in 180ms var(--ease-paper) both;
+}
+@keyframes coll-pop-in { from { opacity: 0; transform: translateY(-6px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.cp-head { display: flex; align-items: center; gap: 7px; font-family: var(--font-hand); font-size: var(--fs-lg); font-weight: 700; color: var(--ink); }
+.cp-head .coll-dot { width: 16px; height: 16px; }
+.cp-owned { margin-left: auto; font-family: var(--font-num); font-size: var(--fs-md); color: var(--ink); }
+.cp-price { margin: 4px 0 8px; font-family: var(--font-cat); font-size: var(--fs-xs); color: var(--ink-soft); line-height: 1.5; }
+.cp-price b { font-family: var(--font-num); font-size: var(--fs-sm); color: var(--ink); }
+.cp-btns { display: flex; gap: 8px; }
+.cp-btn {
+  flex: 1; padding: 6px 6px; min-height: 36px;
+  border-radius: 12px 15px 13px 16px / 15px 12px 16px 13px;
+  border: 1.5px solid rgba(70,55,90,.35); background: var(--paper-light);
+  font-family: var(--font-hand); font-size: var(--fs-sm); font-weight: 700; color: var(--ink);
+  cursor: pointer; transition: transform var(--t-fast), box-shadow var(--t-fast);
+}
+.cp-btn b { font-family: var(--font-num); color: var(--ink); }
+.cp-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 0 0 2px var(--magic-soft), 0 2px 0 rgba(70,55,90,.2); }
+.cp-btn.primary { background: var(--witch-green); border-color: var(--witch-green-deep); }
+.cp-btn.primary:hover:not(:disabled) { box-shadow: 0 0 0 2px var(--magic-soft), 0 3px 0 var(--witch-green-deep); }
+.cp-btn:disabled { opacity: .45; cursor: default; }
+.cp-btn:focus-visible { outline: none; box-shadow: var(--ring-focus); }
+.cp-msg { margin-top: 6px; min-height: 18px; font-family: var(--font-cat); font-size: var(--fs-xs); color: var(--ink-soft); line-height: 1.5; }
+
+/* ============================ 底栏布局加固（2026-12-20 续改 5） ============================
+ * 7 个法术全解锁 + 甘霖咒 + 多颗种子时底栏不再把文字挤到折行：只有种子袋可收缩（横向滚动），其余组保持原宽。 */
+.hud-bottom > .hb-group { flex: none; }
+.hud-bottom > .hb-seeds-group { flex: 0 1 auto; min-width: 0; }
+.hud-bottom .hb-label, .hud-bottom .hb-btn, .hud-bottom .hb-water { white-space: nowrap; }
+.seed-bag { min-width: 0; flex: 0 1 auto; }

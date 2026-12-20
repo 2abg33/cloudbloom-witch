@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# C build artifacts (rebuild with: python tools/build_core.py)
+core/*.dll
+core/*.so
+core/*.o
+
+# Runtime data
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.db.bak*
+
+# OS / editor
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/
+
+# Backups
+art/*.bak*
+
+# Presentation materials (kept outside this repo)
+pechakucha/~$*
+pechakucha/

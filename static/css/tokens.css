@@ -1,0 +1,57 @@
+/* 《云上花巫》设计令牌 — 复制自 UI_SPEC.md §2（D 块令牌唯一来源） */
+:root {
+  /* 纸与墨 */
+  --paper: #F6EBD6;        --paper-deep: #EADBC0;   --paper-light: #FCF6EA;
+  --ink: #46375A;          --ink-soft: #7A6A88;     --ink-faint: #A99BB3;
+
+  /* 女巫色（取自 witch-front-a：绿上衣 / 紫手套 / 魔焰） */
+  --witch-green: #9CCB5B;  --witch-green-deep: #5E8F3A;
+  --magic: #8B6FC9;        --magic-soft: #D9CDF2;   --flame: #B7E37A;
+
+  /* 资源与状态 */
+  --coin: #E3A73C;  --water: #6FB7E8;  --dew: #9BD4EC;  --cloud-fluff: #E9E2F5;
+  --star-dust: #F3D77A; --snow-crystal: #CBE6F4;
+  --ok: #6FAE6B;  --warn: #E08A4F;  --danger: #D46A6A;  --locked: #B9B0BF;
+
+  /* 七岛主色：main / soft（浅底） / deep（深墨，用于文字与小图形） */
+  --isl-1: #F2B544; --isl-1-soft: #FCE7B4; --isl-1-deep: #B9762A; /* 晓雾 蜜金 */
+  --isl-2: #58B7C8; --isl-2-soft: #CDECEF; --isl-2-deep: #2C7C93; /* 风吟 天青 */
+  --isl-3: #EE7F6D; --isl-3-soft: #FBD7CC; --isl-3-deep: #B54C5C; /* 栖霞 珊瑚霞 */
+  --isl-4: #5FA890; --isl-4-soft: #CFE9DA; --isl-4-deep: #2F7166; /* 新雨 青苔绿 */
+  --isl-5: #9CC2E0; --isl-5-soft: #E5F0F8; --isl-5-deep: #52799B; /* 映雪 冰蓝 */
+  --isl-6: #46549A; --isl-6-soft: #C8CEEE; --isl-6-deep: #232A5E; /* 星垂 靛蓝 */
+  --isl-7: #9A7FDE; --isl-7-soft: #DDD3F6; --isl-7-deep: #4C3A92; /* 极光 极光紫 */
+  --aurora-mint: #8FE3C0; --aurora-pink: #F3A8CF; --aurora-violet: #B79CF0;
+
+  /* 字体（全部为 Windows 自带中文字体，离线可用，不引 Google Fonts） */
+  --font-title: "STXingkai", "FZShuTi", "STKaiti", "KaiTi", serif;      /* 游戏标题 / 岛名大字 */
+  --font-hand:  "STKaiti", "KaiTi", "FangSong", serif;                  /* 正文 / 按钮 / 云灵对话 */
+  --font-cat:   "YouYuan", "STKaiti", "KaiTi", sans-serif;              /* 煤球台词 / 轻提示 */
+  --font-num:   "Palatino Linotype", "Book Antiqua", Georgia, serif;    /* 数字 / 日期 / 金币 */
+
+  /* 字号（楷体最小 15px；行高：楷体 1.75，数字 1.2） */
+  --fs-xs: 13px; --fs-sm: 15px; --fs-md: 18px; --fs-lg: 22px;
+  --fs-xl: 28px; --fs-2xl: 38px; --fs-title: 76px;
+
+  /* 间距（4px 基准） */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px; --sp-7: 48px;
+
+  /* 手剪纸片圆角：四角不等，像用剪刀剪出来的纸 */
+  --cut-a: 18px 22px 16px 26px / 24px 16px 26px 18px;
+  --cut-b: 24px 14px 22px 18px / 16px 26px 16px 24px;
+  --cut-pill: 999px;
+
+  /* 阴影：贴纸轻边 + 晕开的墨影（不用 rgba(0,0,0,.1) 通用阴影） */
+  --shadow-note:  0 1px 0 rgba(70,55,90,.10), 0 10px 22px -12px rgba(70,55,90,.45);
+  --shadow-float: 0 2px 0 rgba(70,55,90,.10), 0 22px 40px -18px rgba(70,55,90,.55);
+  --ring-focus:   0 0 0 3px var(--paper), 0 0 0 5px var(--magic);
+
+  /* 动效 */
+  --t-tap: 120ms; --t-fast: 200ms; --t-med: 360ms; --t-slow: 640ms; --t-scene: 1200ms;
+  --ease-paper: cubic-bezier(.22,.8,.3,1);    /* 纸片落定 */
+  --ease-pop:   cubic-bezier(.34,1.56,.64,1); /* 花开回弹 */
+  --ease-curl:  cubic-bezier(.6,0,.2,1);      /* 翻页 */
+
+  /* 舞台 */
+  --stage-w: 1344px; --stage-h: 768px;
+}
